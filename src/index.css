@@ -1,0 +1,405 @@
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap');
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Leaflet Dark Theme Overrides & Custom Truck Markers */
+.leaflet-container {
+  background-color: #0c0f12 !important;
+  font-family: var(--font-body);
+}
+
+/* No tile filter — using CartoDB dark tiles natively */
+
+.leaflet-popup-content-wrapper {
+  background: #161b22 !important;
+  color: #e6edf3 !important;
+  border: 1px solid #30363d !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5) !important;
+  padding: 4px !important;
+}
+
+.leaflet-popup-tip {
+  background: #161b22 !important;
+  border: 1px solid #30363d !important;
+}
+
+/* =========================================================
+   TRUCK LIVE MARKER — Large, Unmissable Delivery-Partner Style
+   (Think: Google Maps / Zomato GPS bubble)
+   ========================================================= */
+
+/* Outer wrapper: positions the pin tail and pulsing ring */
+.truck-live-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* The main icon bubble */
+.truck-live-bubble {
+  width: 52px;
+  height: 52px;
+  border-radius: 50% 50% 50% 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.4);
+  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  z-index: 2;
+}
+
+.truck-live-wrapper:hover .truck-live-bubble {
+  transform: scale(1.2) translateY(-3px);
+}
+
+.truck-live-bubble.status-moving {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  border: 3px solid #4ade80;
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.7), 0 8px 20px rgba(0,0,0,0.5);
+  animation: gps-ping-moving 1.8s cubic-bezier(0.4,0,0.6,1) infinite;
+}
+
+.truck-live-bubble.status-delayed {
+  background: linear-gradient(135deg, #c2410c, #f97316);
+  border: 3px solid #fb923c;
+  box-shadow: 0 0 0 0 rgba(249,115,22,0.7), 0 8px 20px rgba(0,0,0,0.5);
+  animation: gps-ping-delayed 1.8s cubic-bezier(0.4,0,0.6,1) infinite;
+}
+
+.truck-live-bubble.status-idle {
+  background: linear-gradient(135deg, #374151, #6b7280);
+  border: 3px solid #9ca3af;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+}
+
+/* Ripple GPS ping animations */
+@keyframes gps-ping-moving {
+  0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0.7), 0 8px 20px rgba(0,0,0,0.5); }
+  70%  { box-shadow: 0 0 0 18px rgba(34,197,94,0), 0 8px 20px rgba(0,0,0,0.5); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0), 0 8px 20px rgba(0,0,0,0.5); }
+}
+
+@keyframes gps-ping-delayed {
+  0%   { box-shadow: 0 0 0 0 rgba(249,115,22,0.7), 0 8px 20px rgba(0,0,0,0.5); }
+  70%  { box-shadow: 0 0 0 18px rgba(249,115,22,0), 0 8px 20px rgba(0,0,0,0.5); }
+  100% { box-shadow: 0 0 0 0 rgba(249,115,22,0), 0 8px 20px rgba(0,0,0,0.5); }
+}
+
+/* Vehicle ID label below bubble */
+.truck-live-label {
+  margin-top: 3px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #f9fafb;
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.truck-live-label.status-moving  { color: #4ade80; border-color: rgba(74,222,128,0.3); }
+.truck-live-label.status-delayed { color: #fb923c; border-color: rgba(251,146,60,0.3); }
+.truck-live-label.status-idle    { color: #9ca3af; }
+
+.city-marker-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #d97706;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(217, 119, 6, 0.8);
+}
+
+
+/* ---------------------------------------------------------
+   LogiTwin AI — "Day Depot" design system
+   A daylight freight-yard control tower: warm paper-white
+   surfaces, ink-dark type, and the same signal palette
+   pulled straight off the highway — sodium-vapor amber,
+   safety-cone orange, hazard red, hi-vis vest chartreuse —
+   tuned for contrast on a light backdrop. Manifest hairlines,
+   ticket-stub edges, and a hazard-stripe accent (used sparingly,
+   only where something truly needs to grab a dispatcher's eye)
+   carry the freight-yard identity without leaning on a dark UI.
+--------------------------------------------------------- */
+@theme {
+  --font-display: "Big Shoulders Display", "Barlow Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-ink: var(--ink);
+
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-warning: var(--warning);
+  --color-warning-dim: var(--warning-dim);
+  --color-danger: var(--danger);
+  --color-danger-dim: var(--danger-dim);
+  --color-success: var(--success);
+  --color-success-dim: var(--success-dim);
+
+  --shadow-panel: var(--shadow-p);
+  --shadow-glow: var(--shadow-g);
+}
+
+:root {
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --surface-2: #f1eee4;
+  --surface-3: #e6e1d2;
+  --border: #e0dbcb;
+
+  --text: #211f1a;
+  --text-muted: #635f54;
+  --text-faint: #94907f;
+  --ink: #1a1712;
+
+  --accent: #d97706;
+  --accent-dim: #fdf0dc;
+  --warning: #ea580c;
+  --warning-dim: #fce6d8;
+  --danger: #dc2626;
+  --danger-dim: #fbe2e2;
+  --success: #65a30d;
+  --success-dim: #eaf3da;
+
+  --shadow-p: 0 1px 0 rgba(33, 31, 26, 0.03), 0 16px 32px -20px rgba(33, 31, 26, 0.22);
+  --shadow-g: 0 0 0 1px rgba(217, 119, 6, 0.25), 0 0 28px -10px rgba(217, 119, 6, 0.45);
+}
+
+.dark {
+  --bg: #15181a;
+  --surface: #1e2224;
+  --surface-2: #252a2c;
+  --surface-3: #2d3336;
+  --border: #2c3134;
+
+  --text: #e6edf3;
+  --text-muted: #afb8c1;
+  --text-faint: #768390;
+  --ink: #15181a;
+
+  --accent: #ffb020;
+  --accent-dim: rgba(255, 176, 32, 0.15);
+  --warning: #ff7a1a;
+  --warning-dim: rgba(255, 122, 26, 0.15);
+  --danger: #ff4757;
+  --danger-dim: rgba(255, 71, 87, 0.15);
+  --success: #c6f135;
+  --success-dim: rgba(198, 241, 53, 0.15);
+
+  --shadow-p: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-g: 0 0 12px rgba(255, 176, 32, 0.2);
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Simple, consistent focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-fade-in { animation: fade-in 0.15s ease-out; }
+.animate-rise-in { animation: rise-in 0.16s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-rise-in { animation: none; }
+}
+
+/* Manifest rule: a heavy hairline standing in for a plain
+   border — reads like the ruled line under a shipping manifest
+   entry rather than a soft UI divider. */
+.route-divider {
+  height: 0;
+  border-top: 1.5px solid var(--color-surface-3);
+}
+
+/* Live status pulse used on the map + status badges */
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.35;
+  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.45; }
+  70% { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* Hazard stripe — 45° amber/asphalt conspicuity tape. Used as a
+   thin, deliberate accent (top edge of a critical card, a loading
+   rail) — never as a fill, never more than once on a screen. */
+.hazard-stripe {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--color-accent) 0,
+    var(--color-accent) 8px,
+    var(--color-bg) 8px,
+    var(--color-bg) 16px
+  );
+}
+
+/* Ticket stub — a torn, perforated edge for anything that should
+   feel like a manifest slip pulled off a pad. */
+.ticket-edge {
+  height: 12px;
+  background-image: radial-gradient(circle at 10px 0, transparent 6px, var(--color-bg) 6.5px);
+  background-size: 20px 12px;
+  background-repeat: repeat-x;
+}
+.ticket-edge-2 {
+  height: 12px;
+  background-image: radial-gradient(circle at 10px 0, transparent 6px, var(--color-surface) 6.5px);
+  background-size: 20px 12px;
+  background-repeat: repeat-x;
+}
+
+/* Radar sweep — a rotating conic wedge for map/telemetry
+   placeholders, standing in for a live tracking view. */
+.radar-sweep {
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(from 0deg, rgba(255, 176, 32, 0.28), transparent 26%, transparent 100%);
+  animation: radar-spin 4s linear infinite;
+  mix-blend-mode: screen;
+}
+@keyframes radar-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep { animation: none; opacity: 0.2; }
+}
+
+/* Convoy loader — a truck running a dashed route, used in place
+   of a generic spinner on AI run/compute actions. */
+@keyframes convoy-drive {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(10px); }
+  100% { transform: translateX(0); }
+}
+.animate-convoy {
+  animation: convoy-drive 0.9s ease-in-out infinite;
+}
+@keyframes dash-roll {
+  to { background-position: -24px 0; }
+}
+.convoy-road {
+  background-image: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 16px);
+  animation: dash-roll 0.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-convoy, .convoy-road { animation: none; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-surface-3); border-radius: 9999px; }
+
+/* Alert marquee ticker */
+@keyframes marquee {
+  0% { transform: translate3d(100%, 0, 0); }
+  100% { transform: translate3d(-100%, 0, 0); }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+/* =========================================================
+   BOTTOM MOVING HIGHWAY & TRUCK ANIMATIONS
+   ========================================================= */
+
+@keyframes highway-dash {
+  0% { background-position: 0 0; }
+  100% { background-position: -40px 0; }
+}
+
+.highway-strip-lines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-accent) 0,
+    var(--color-accent) 12px,
+    transparent 12px,
+    transparent 24px
+  );
+  opacity: 0.35;
+  animation: highway-dash 0.6s linear infinite;
+}
+
+@keyframes truck-drive {
+  0% {
+    left: -90px;
+    transform: translateY(0px);
+  }
+  25% {
+    transform: translateY(-0.5px);
+  }
+  50% {
+    transform: translateY(0.5px);
+  }
+  75% {
+    transform: translateY(-0.5px);
+  }
+  100% {
+    left: calc(100% + 90px);
+    transform: translateY(0px);
+  }
+}
+
+.truck-drive-normal {
+  animation: truck-drive 16s linear infinite;
+}
+
+.truck-drive-fast {
+  animation: truck-drive 5s linear infinite !important;
+}
+
+@keyframes wheel-spin {
+  0% { transform-origin: center; transform: rotate(0deg); }
+  100% { transform-origin: center; transform: rotate(360deg); }
+}
+
+.wheel-rotate {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wheel-spin 0.35s linear infinite;
+}
+
